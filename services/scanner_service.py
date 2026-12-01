@@ -17,7 +17,7 @@ def resolve_mode(requested_mode=None, provider_name=None):
     mode = current_app.config.get("SCAN_MODE", "auto")
     if mode == "demo":
         return "demo"
-    if requested_mode == "quick" or (requested_mode is None and provider_name == "aws"):
+    if provider_name == "aws" and requested_mode in (None, "quick"):
         return "quick"
     if requested_mode == "full":
         if not prowler_available():

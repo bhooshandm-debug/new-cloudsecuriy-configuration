@@ -47,3 +47,32 @@ def test_gcp_validation_and_key_file():
     assert path.endswith("gcp-sa.json")
     with pytest.raises(ProviderError):
         p.collect({"gcp_service_account_json": "{not json"})
+
+
+def test_prowler_args_per_provider():
+    aws = get_provider("aws")
+    assert "--region" in aws.prowler_args({"role_arn": "arn:aws:iam::123456789012:role/Auditor"}, "/tmp")
+    assert "-R" in aws.prowler_args({"role_arn": "arn:aws:iam::123456789012:role/Auditor"}, "/tmp")
+
+    azure = get_provider("azure")
+    azure_args = azure.prowler_args({"tenant_id": GUID, "client_id": GUID, "client_secret": "s" * 12, "subscription_id": GUID}, "/tmp")
+    assert "--region" not in azure_args
+
+    gcp = get_provider("gcp")
+    from pathlib import Path
+    workdir = Path("reports")
+    gcp_args = gcp.prowler_args({"type": "service_account", "project_id": "proj", "private_key": "k", "client_email": "a@b.c"}, str(workdir))
+    (workdir / "gcp-sa.json").unlink(missing_ok=True)
+    assert "--region" not in gcp_args
+
+
+def test_quick_mode_only_for_aws(app):
+    from services.scanner_service import resolve_mode
+    with app.app_context():
+        app.config["SCAN_MODE"] = "prowler"
+        assert resolve_mode("quick", "aws") == "quick"
+        # Non-AWS providers must never route to AWS quick scanner
+        with pytest.raises(ProviderError):
+            resolve_mode("quick", "azure")
+        with pytest.raises(ProviderError):
+            resolve_mode("quick", "gcp")

@@ -47,4 +47,7 @@ class AWSProvider(BaseProvider):
         return env
 
     def prowler_args(self, creds, workdir):
-        return ["-R", creds["role_arn"]] if creds.get("role_arn") else []
+        args = ["--region", "us-east-1"]
+        if creds.get("role_arn"):
+            args.extend(["-R", creds["role_arn"]])
+        return args

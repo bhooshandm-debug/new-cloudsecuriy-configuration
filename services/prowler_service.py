@@ -66,8 +66,7 @@ def run_prowler(provider_name, creds, timeout):
         os.chmod(workdir, 0o700)
         cmd = [*_prowler_command(), provider.name, *provider.prowler_args(creds, workdir),
                "--output-formats", "json-ocsf", "--output-directory", workdir,
-               "--output-filename", "scan", "--no-banner", "--no-color",
-               "--region", "us-east-1"]
+               "--output-filename", "scan", "--no-banner", "--no-color"]
         env = {k: os.environ[k] for k in PASSTHROUGH_ENV if k in os.environ}
         env.update(provider.prowler_env(creds, workdir))
         env["PYTHONIOENCODING"] = "utf-8"
